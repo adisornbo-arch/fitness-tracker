@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💪 Fitness Tracker — Adis</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f1f5f9;color:#1e293b;font-size:14px}
+h2{font-size:15px;font-weight:700;color:#1e293b;margin-bottom:12px}
+.app{max-width:540px;margin:0 auto;min-height:100vh}
+.header{background:white;border-bottom:1px solid #e2e8f0;padding:12px 16px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center}
+.header-title{font-size:17px;font-weight:700}
+.header-sub{font-size:11px;color:#94a3b8;margin-top:2px}
+.header-btns{display:flex;gap:8px}
+.tabs{background:white;border-bottom:1px solid #e2e8f0;display:flex;overflow-x:auto}
+.tab{background:none;border:none;border-bottom:2.5px solid transparent;padding:10px 14px;font-size:13px;font-weight:600;color:#64748b;cursor:pointer;white-space:nowrap;font-family:inherit;display:flex;align-items:center;gap:5px;transition:all 0.15s}
+.tab.active{border-color:#3b82f6;color:#3b82f6}
+.tab:hover:not(.active){color:#1e293b}
+.content{padding:16px;display:flex;flex-direction:column;gap:14px}
+.card{background:white;border-radius:12px;border:1px solid #e2e8f0;padding:16px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stat{border-radius:12px;border:1px solid;padding:13px}
+.stat.blue{background:#eff6ff;border-color:#bfdbfe}
+.stat.green{background:#f0fdf4;border-color:#bbf7d0}
+.stat.orange{background:#fff7ed;border-color:#fed7aa}
+.stat.red{background:#fef2f2;border-color:#fecaca}
+.stat-icon{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.75;margin-bottom:4px;display:flex;align-items:center;gap:4px}
+.stat.blue .stat-icon{color:#1d4ed8}
+.stat.green .stat-icon{color:#15803d}
+.stat.orange .stat-icon{color:#c2410c}
+.stat.red .stat-icon{color:#b91c1c}
+.stat-val{font-size:21px;font-weight:700}
+.stat.blue .stat-val{color:#1d4ed8}
+.stat.green .stat-val{color:#15803d}
+.stat.orange .stat-val{color:#c2410c}
+.stat.red .stat-val{color:#b91c1c}
+.stat-sub{font-size:11px;margin-top:3px;opacity:.7}
+.hero{background:linear-gradient(135deg,#1e40af,#3b82f6);border-radius:16px;padding:20px;color:white}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.hero-name{font-size:22px;font-weight:700}
+.hero-sub{font-size:12px;opacity:.8;margin-bottom:2px}
+.hero-weight{font-size:30px;font-weight:700}
+.hero-weight span{font-size:15px;font-weight:400}
+.progress-bar-wrap{background:rgba(255,255,255,.2);border-radius:12px;padding:12px}
+.progress-bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}
+.progress-bar-bg{background:rgba(255,255,255,.3);border-radius:99px;height:10px}
+.progress-bar-fill{background:white;border-radius:99px;height:10px;transition:width .5s}
+.progress-bar-foot{display:flex;justify-content:space-between;font-size:11px;margin-top:6px;opacity:.8}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:600;border-radius:8px;display:inline-flex;align-items:center;gap:6px;transition:opacity .15s;font-size:13px}
+.btn:hover{opacity:.85}
+.btn-blue{background:#3b82f6;color:white;padding:8px 16px}
+.btn-blue-full{background:#3b82f6;color:white;padding:9px 16px;width:100%;justify-content:center;font-size:14px}
+.btn-gray{background:#f1f5f9;color:#475569;padding:8px 10px}
+.input{border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-family:inherit;font-size:13px;width:100%;color:#1e293b;outline:none}
+.input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #dbeafe}
+.form-row{display:flex;gap:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.label{font-size:11px;color:#64748b;margin-bottom:4px;display:block}
+.checkbox-row{display:flex;align-items:center;gap:8px;font-size:13px}
+.checkbox-row input{width:16px;height:16px;cursor:pointer}
+.scroll-list{max-height:220px;overflow-y:auto}
+.scroll-list::-webkit-scrollbar{width:4px}
+.scroll-list::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+.list-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f8fafc;font-size:13px}
+.list-row:last-child{border-bottom:none}
+.list-label{color:#64748b}
+.list-val{font-weight:600}
+.chip{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px}
+.chip-blue{background:#dbeafe;color:#1d4ed8}
+.chart-wrap{position:relative;width:100%;height:200px;margin-top:4px}
+canvas{border-radius:8px}
+.workout-card{border-left:4px solid #3b82f6}
+.workout-card.B{border-left-color:#22c55e}
+.workout-card.C{border-left-color:#f97316}
+.ex-row{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#475569;padding:5px 0;border-bottom:1px solid #f8fafc}
+.ex-row:last-child{border-bottom:none}
+.ex-arrow{font-weight:700;margin-top:1px}
+.ex-arrow.A{color:#3b82f6}
+.ex-arrow.B{color:#22c55e}
+.ex-arrow.C{color:#f97316}
+.goal-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #f8fafc;font-size:13px}
+.goal-row:last-child{border-bottom:none}
+.goal-name{flex:1}
+.goal-val{font-size:11px;color:#94a3b8}
+.m-table{width:100%;font-size:11px;border-collapse:collapse}
+.m-table th{text-align:left;padding:6px;color:#64748b;font-weight:600;border-bottom:2px solid #f1f5f9;white-space:nowrap}
+.m-table td{padding:6px;border-bottom:1px solid #f8fafc}
+.m-table tr:last-child td{border-bottom:none}
+.footer{text-align:center;padding:12px 16px 28px;font-size:11px;color:#94a3b8}
+.screen{display:none}
+.screen.active{display:flex;flex-direction:column;gap:14px}
+/* Sync bar */
+.sync-bar{display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 16px;font-size:11px;font-weight:600;border-bottom:1px solid #e2e8f0;transition:all 0.3s}
+.sync-bar.idle{background:#f8fafc;color:#94a3b8}
+.sync-bar.syncing{background:#eff6ff;color:#3b82f6}
+.sync-bar.ok{background:#f0fdf4;color:#15803d}
+.sync-bar.error{background:#fef2f2;color:#dc2626}
+.sync-bar.offline{background:#fff7ed;color:#c2410c}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.sync-bar.syncing .sync-dot{animation:pulse 1s infinite}
+/* Setup modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:white;border-radius:16px;padding:24px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:17px;font-weight:700;margin-bottom:6px}
+.modal p{font-size:13px;color:#475569;line-height:1.6;margin-bottom:12px}
+.modal ol{font-size:13px;color:#475569;line-height:1.9;padding-left:18px;margin-bottom:14px}
+.modal code{background:#f1f5f9;border-radius:4px;padding:1px 5px;font-size:12px;color:#1d4ed8}
+.btn-close{background:none;border:none;font-size:20px;cursor:pointer;float:right;color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Setup Modal -->
+  <div class="modal-bg" id="setupModal">
+    <div class="modal">
+      <button class="btn-close" onclick="closeSetup()">✕</button>
+      <h3>☁️ Connect Google Sheets</h3>
+      <p>ข้อมูลจะ sync อัตโนมัติระหว่างทุกเครื่อง (มือถือ, คอม) ผ่าน Google Sheet ส่วนตัวของคุณ</p>
+      <ol>
+        <li>เปิด <strong>Google Sheets</strong> → สร้าง Sheet ใหม่</li>
+        <li>คลิก <strong>Extensions → Apps Script</strong></li>
+        <li>วางโค้ดจากไฟล์ <code>fitness-apps-script.gs</code> แทนที่ทั้งหมด</li>
+        <li>คลิก <strong>Deploy → New deployment</strong></li>
+        <li>Type: <code>Web app</code> | Execute as: <code>Me</code> | Access: <code>Anyone</code></li>
+        <li>คลิก <strong>Deploy</strong> → Copy URL ที่ได้</li>
+        <li>วาง URL ด้านล่างแล้วกด Connect</li>
+      </ol>
+      <label class="label">Apps Script Web App URL</label>
+      <input type="url" class="input" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/..." style="margin-bottom:10px">
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-blue" style="flex:1;justify-content:center" onclick="saveScriptUrl()">✅ Connect</button>
+        <button class="btn btn-gray" onclick="clearScriptUrl()">🗑 Disconnect</button>
+      </div>
+      <div id="modalStatus" style="margin-top:10px;font-size:12px;color:#64748b;text-align:center"></div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="header-title">💪 Fitness Tracker</div>
+      <div class="header-sub">Adis — Body Recomposition</div>
+    </div>
+    <div class="header-btns">
+      <button class="btn btn-gray" onclick="openSetup()" title="Connect Google Sheets">☁️</button>
+      <label class="btn btn-gray" title="Import saved data (JSON)">
+        ⬆️ <input type="file" id="importFile" accept=".json" style="display:none">
+      </label>
+      <button class="btn btn-gray" onclick="exportData()" title="Export / Save data (JSON)">⬇️</button>
+    </div>
+  </div>
+
+  <!-- Sync status bar -->
+  <div class="sync-bar idle" id="syncBar">
+    <span class="sync-dot"></span>
+    <span id="syncMsg">Local only — tap ☁️ to connect Google Sheets</span>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('dashboard',this)">📊 Dashboard</button>
+    <button class="tab" onclick="switchTab('weight',this)">⚖️ Weight</button>
+    <button class="tab" onclick="switchTab('workout',this)">💪 Workout</button>
+    <button class="tab" onclick="switchTab('body',this)">📏 Body</button>
+  </div>
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <div id="screen-dashboard" class="content screen active">
+
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-sub">Hello,</div>
+          <div class="hero-name">Adis</div>
+        </div>
+        <div style="text-align:right">
+          <div class="hero-sub">Current Weight</div>
+          <div class="hero-weight" id="heroWeight">76.5 <span>kg</span></div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-label">
+          <span>Progress toward goal (73 kg)</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+        </div>
+        <div class="progress-bar-foot">
+          <span>Start: 76.5 kg</span>
+          <span id="progressLost">Lost: 0 kg</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat blue"><div class="stat-icon">📊 BMI</div><div class="stat-val" id="dashBMI">25.3</div><div class="stat-sub">Target &lt; 24.9</div></div>
+      <div class="stat" id="dashGymCard"><div class="stat-icon">💪 Gym This Week</div><div class="stat-val" id="dashGym">0/3</div><div class="stat-sub" id="dashGymSub">Keep going!</div></div>
+      <div class="stat green"><div class="stat-icon">✅ Total Sessions</div><div class="stat-val" id="dashTotal">0</div><div class="stat-sub">all time</div></div>
+      <div class="stat blue"><div class="stat-icon">📊 Body Fat %</div><div class="stat-val" id="dashWaist">—</div><div class="stat-sub">latest</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Workouts Per Week</h2>
+      <div class="chart-wrap" style="height:160px"><canvas id="weeklyChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h2>My Goals</h2>
+      <div class="goal-row"><span id="g1">⭕</span><span class="goal-name">Reach goal weight (73 kg)</span><span class="goal-val">73 kg</span></div>
+      <div class="goal-row"><span>⭕</span><span class="goal-name">Protein 130–150g per day</span><span class="goal-val">Every day</span></div>
+      <div class="goal-row"><span id="g3">⭕</span><span class="goal-name">Gym 3 days per week</span><span class="goal-val">Full Body</span></div>
+      <div class="goal-row" style="border:none"><span>⭕</span><span class="goal-name">Zone 2 Cardio ≥ 150 min/week</span><span class="goal-val">Park / Treadmill</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ WEIGHT ═══ -->
+  <div id="screen-weight" class="content screen">
+
+    <div class="stat-grid-3">
+      <div class="stat blue"><div class="stat-icon">⚖️ Latest</div><div class="stat-val" id="wLatest">76.5</div><div class="stat-sub" id="wBMI">BMI 25.3</div></div>
+      <div class="stat" id="wChangeCard"><div class="stat-icon">📉 Change</div><div class="stat-val" id="wChange">0</div><div class="stat-sub">from start</div></div>
+      <div class="stat red"><div class="stat-icon">🎯 Goal</div><div class="stat-val">73</div><div class="stat-sub" id="wRemain">3.5 kg to go</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Log Weight</h2>
+      <div class="form-row">
+        <input type="date" class="input" id="wDate" style="flex:1">
+        <input type="number" step="0.1" min="40" max="200" placeholder="Weight (kg)" class="input" id="wValue" style="width:140px" onkeydown="if(event.key==='Enter')addWeight()">
+        <button class="btn btn-blue" onclick="addWeight()">+ Add</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Weight Chart</h2>
+      <div class="chart-wrap"><canvas id="weightChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h2>Weight History</h2>
+      <div class="scroll-list" id="weightList"></div>
+    </div>
+  </div>
+
+  <!-- ═══ WORKOUT ═══ -->
+  <div id="screen-workout" class="content screen">
+
+    <div class="stat-grid-3">
+      <div class="stat" id="wkThisCard"><div class="stat-icon">🔥 This Week</div><div class="stat-val" id="wkThis">0/3</div><div class="stat-sub">days</div></div>
+      <div class="stat green"><div class="stat-icon">💪 All Time</div><div class="stat-val" id="wkTotal">0</div><div class="stat-sub">sessions</div></div>
+      <div class="stat blue"><div class="stat-icon">📅 Last Session</div><div class="stat-val" id="wkLast" style="font-size:14px">—</div><div class="stat-sub"></div></div>
+    </div>
+
+    <div class="card">
+      <h2>Log Workout</h2>
+      <div class="form-grid" style="margin-bottom:8px">
+        <div><label class="label">Date</label><input type="date" class="input" id="wkDate"></div>
+        <div>
+          <label class="label">Day Type</label>
+          <select class="input" id="wkDay" onchange="renderExercises()">
+            <option value="A">Day A — Squat Focus</option>
+            <option value="B">Day B — Hip Hinge Focus</option>
+            <option value="C">Day C — Pump & Conditioning</option>
+          </select>
+        </div>
+      </div>
+      <input type="text" placeholder="Notes (e.g. increased weight, felt strong)" class="input" id="wkNotes" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <label class="checkbox-row"><input type="checkbox" id="wkDone"> Completed ✅</label>
+        <button class="btn btn-blue" onclick="addWorkout()">+ Save</button>
+      </div>
+    </div>
+
+    <div class="card" id="exerciseCard">
+      <h2 id="exTitle">Day A — Squat Focus</h2>
+      <div id="exList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Workout History</h2>
+      <div class="scroll-list" id="workoutList"></div>
+    </div>
+  </div>
+
+  <!-- ═══ BODY MEASUREMENTS ═══ -->
+  <div id="screen-body" class="content screen">
+
+    <div class="stat-grid">
+      <div class="stat orange"><div class="stat-icon">🔥 Visceral Fat Level</div><div class="stat-val" id="mVFL">—</div><div class="stat-sub" id="mVFLSub">Target: 1–9</div></div>
+      <div class="stat red"><div class="stat-icon">📊 Body Fat %</div><div class="stat-val" id="mBFP">—</div><div class="stat-sub" id="mBFPSub">Target: 15–20%</div></div>
+      <div class="stat blue"><div class="stat-icon">⚡ BMR</div><div class="stat-val" id="mBMR">—</div><div class="stat-sub">kcal / day</div></div>
+      <div class="stat green"><div class="stat-icon">🏃 TEE</div><div class="stat-val" id="mTEE">—</div><div class="stat-sub">kcal / day</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Log Body Composition</h2>
+      <div style="margin-bottom:10px"><label class="label">Date</label><input type="date" class="input" id="mDate"></div>
+
+      <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Body Composition (kg)</div>
+      <div class="form-grid" style="margin-bottom:12px">
+        <div><label class="label">Lean Body Mass <span style="color:#94a3b8">(49.4–60.4)</span></label><input type="number" step="0.1" placeholder="0.0" class="input" id="mLeanMass"></div>
+        <div><label class="label">Skeletal Muscle Mass <span style="color:#94a3b8">(27.6–33.8)</span></label><input type="number" step="0.1" placeholder="0.0" class="input" id="mMuscleMass"></div>
+        <div><label class="label">Protein <span style="color:#94a3b8">(9.9–12.1)</span></label><input type="number" step="0.1" placeholder="0.0" class="input" id="mProtein"></div>
+        <div><label class="label">Mineral <span style="color:#94a3b8">(3.4–4.2)</span></label><input type="number" step="0.1" placeholder="0.0" class="input" id="mMineral"></div>
+        <div><label class="label">Total Body Water <span style="color:#94a3b8">(36.1–44.1)</span></label><input type="number" step="0.1" placeholder="0.0" class="input" id="mBodyWater"></div>
+        <div><label class="label">Body Fat Mass <span style="color:#94a3b8">(9.4–14)</span></label><input type="number" step="0.1" placeholder="0.0" class="input" id="mFatMass"></div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Fat Distribution</div>
+      <div class="form-grid" style="margin-bottom:12px">
+        <div><label class="label">Subcutaneous Fat Mass <span style="color:#94a3b8">(ref: 18.5%)</span></label><input type="number" step="0.1" placeholder="0.0" class="input" id="mSubcutFat"></div>
+        <div><label class="label">Visceral Fat Mass <span style="color:#94a3b8">(ref: 2.9%)</span></label><input type="number" step="0.1" placeholder="0.0" class="input" id="mVisceralMass"></div>
+        <div><label class="label">Visceral Fat Area (cm²) <span style="color:#94a3b8">(50–100)</span></label><input type="number" step="0.5" placeholder="0.0" class="input" id="mVFA"></div>
+        <div><label class="label">Visceral Fat Level</label><input type="number" step="1" placeholder="e.g. 5" class="input" id="mVFLIn"></div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Percentages & Fluids</div>
+      <div class="form-grid" style="margin-bottom:12px">
+        <div><label class="label">Total Body Fat % <span style="color:#94a3b8">(15–20%)</span></label><input type="number" step="0.1" placeholder="0.0" class="input" id="mBFPIn"></div>
+        <div><label class="label">Intracellular Fluid <span style="color:#94a3b8">(ref: 66%)</span></label><input type="number" step="0.1" placeholder="0.0" class="input" id="mICF"></div>
+        <div><label class="label">Extracellular Fluid <span style="color:#94a3b8">(ref: 34%)</span></label><input type="number" step="0.1" placeholder="0.0" class="input" id="mECF"></div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Energy</div>
+      <div class="form-grid" style="margin-bottom:14px">
+        <div><label class="label">BMR (kcal/day)</label><input type="number" step="1" placeholder="e.g. 1700" class="input" id="mBMRIn"></div>
+        <div><label class="label">TEE (kcal/day)</label><input type="number" step="1" placeholder="e.g. 2200" class="input" id="mTEEIn"></div>
+      </div>
+
+      <button class="btn btn-blue-full" onclick="addMeasurement()">+ Save Body Composition</button>
+    </div>
+
+    <div class="card">
+      <h2>Body Fat % & Muscle Mass Trend</h2>
+      <div class="chart-wrap"><canvas id="bodyChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h2>History</h2>
+      <div class="scroll-list" style="overflow-x:auto">
+        <table class="m-table">
+          <thead><tr><th>Date</th><th>Fat %</th><th>Muscle (kg)</th><th>Fat Mass</th><th>VFL</th><th>BMR</th><th>TEE</th></tr></thead>
+          <tbody id="measTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">☁️ Connect Google Sheets for cross-device sync &nbsp;|&nbsp; ⬇️ Export &nbsp;|&nbsp; ⬆️ Import<br>Data auto-saves locally and to Sheets when connected</div>
+</div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+const KEY        = "adis_fitness_v1";
+const KEY_URL    = "adis_script_url";
+const START_WEIGHT = 76.5;
+const GOAL_WEIGHT  = 73;
+const HEIGHT       = 174;
+const START_DATE   = "2026-04-14";
+
+// ── SYNC STATE ────────────────────────────────────────────────────────────────
+let syncTimer = null;
+let isSyncing = false;
+
+function getScriptUrl() {
+  try { return localStorage.getItem(KEY_URL) || ""; } catch(e) { return ""; }
+}
+
+function setSyncBar(state, msg) {
+  const bar = document.getElementById("syncBar");
+  const txt = document.getElementById("syncMsg");
+  if (bar) { bar.className = "sync-bar "+state; }
+  if (txt) txt.textContent = msg;
+}
+
+// ── DATA ──────────────────────────────────────────────────────────────────────
+function loadDataLocal() {
+  try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch(e) {}
+  return { weights:[{date:"2026-04-14",weight:76.5}], workouts:[], measurements:[] };
+}
+
+function saveDataLocal() {
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e) {}
+}
+
+async function loadFromSheets() {
+  const url = getScriptUrl(); if (!url) return false;
+  try {
+    setSyncBar("syncing", "⟳ Loading from Google Sheets…");
+    const res = await fetch(url, {cache:"no-store"});
+    const json = await res.json();
+    if (json.status === "ok" && json.data) {
+      DB = json.data;
+      saveDataLocal();
+      setSyncBar("ok", "✓ Synced with Google Sheets — " + new Date().toLocaleTimeString());
+      return true;
+    }
+  } catch(e) {
+    setSyncBar("error", "✗ Cannot reach Google Sheets — using local data");
+  }
+  return false;
+}
+
+async function saveToSheets() {
+  const url = getScriptUrl(); if (!url) return;
+  isSyncing = true;
+  setSyncBar("syncing", "⟳ Saving to Google Sheets…");
+  try {
+    await fetch(url, {
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(DB)
+    });
+    setSyncBar("ok", "✓ Saved to Google Sheets — " + new Date().toLocaleTimeString());
+  } catch(e) {
+    setSyncBar("error", "✗ Save failed — data kept locally");
+  }
+  isSyncing = false;
+}
+
+function saveData() {
+  saveDataLocal();
+  if (getScriptUrl()) {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(saveToSheets, 1200); // debounce 1.2s
+  }
+}
+
+let DB = loadDataLocal();
+
+// ── GOOGLE SHEETS SETUP MODAL ─────────────────────────────────────────────────
+function openSetup() {
+  const url = getScriptUrl();
+  document.getElementById("scriptUrlInput").value = url;
+  document.getElementById("modalStatus").textContent = url ? "✅ Currently connected" : "";
+  document.getElementById("setupModal").classList.add("open");
+}
+function closeSetup() { document.getElementById("setupModal").classList.remove("open"); }
+
+async function saveScriptUrl() {
+  const url = document.getElementById("scriptUrlInput").value.trim();
+  if (!url || !url.startsWith("https://script.google.com")) {
+    document.getElementById("modalStatus").textContent = "⚠️ Please enter a valid Apps Script URL";
+    return;
+  }
+  document.getElementById("modalStatus").textContent = "Testing connection…";
+  try {
+    localStorage.setItem(KEY_URL, url);
+    const ok = await loadFromSheets();
+    if (ok) {
+      document.getElementById("modalStatus").textContent = "✅ Connected! Data loaded.";
+      renderAll();
+      setTimeout(closeSetup, 1500);
+    } else {
+      document.getElementById("modalStatus").textContent = "⚠️ Could not load data. Check URL and deployment settings.";
+    }
+  } catch(e) {
+    document.getElementById("modalStatus").textContent = "⚠️ Connection failed: " + e.message;
+  }
+}
+
+function clearScriptUrl() {
+  localStorage.removeItem(KEY_URL);
+  document.getElementById("scriptUrlInput").value = "";
+  document.getElementById("modalStatus").textContent = "Disconnected — using local storage only";
+  setSyncBar("offline", "Local only — tap ☁️ to connect Google Sheets");
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+const bmi = w => (w/((HEIGHT/100)**2)).toFixed(1);
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function fmtDate(s) {
+  if (!s) return "—";
+  const d = new Date(s+"T12:00:00");
+  return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+}
+
+function weekStart() {
+  const d = new Date(); d.setHours(0,0,0,0);
+  const day = d.getDay();
+  d.setDate(d.getDate() + (day===0 ? -6 : 1-day));
+  return d;
+}
+
+function sign(n) { return n > 0 ? "+"+n.toFixed(1) : n.toFixed(1); }
+
+// ── WORKOUT PLANS ─────────────────────────────────────────────────────────────
+const WORKOUTS = {
+  A: { label:"Day A — Squat Focus", exercises:[
+    "Leg Press or Squat — 3×10 (rest 90s)",
+    "Dumbbell Row — 3×12 (rest 75s)",
+    "DB Shoulder Press — 3×12 (rest 75s)",
+    "Romanian Deadlift — 3×12 (rest 75s)",
+    "Push-up / Cable Fly — 2×15 (rest 60s)",
+    "Plank / Dead Bug — 3×30s (rest 45s)"
+  ]},
+  B: { label:"Day B — Hip Hinge Focus", exercises:[
+    "Trap Bar Deadlift — 3×10 (rest 90s)",
+    "Incline DB Press — 3×12 (rest 75s)",
+    "Lat Pulldown — 3×12 (rest 75s)",
+    "Dumbbell Lunge — 3×10 each side (rest 75s)",
+    "Seated Cable Row — 3×12 (rest 75s)",
+    "Ab Wheel / Pallof Press — 2×10 (rest 60s)"
+  ]},
+  C: { label:"Day C — Pump & Conditioning", exercises:[
+    "Goblet Squat — 3×15 (rest 60s)",
+    "Cable Chest Press — 3×15 (rest 60s)",
+    "Seated Row — 3×15 (rest 60s)",
+    "Leg Curl — 3×15 (rest 60s)",
+    "Lateral Raise — 3×15 (rest 60s)",
+    "Incline Treadmill / Elliptical — 10 min"
+  ]}
+};
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-"+name).classList.add("active");
+  renderAll();
+}
+
+// ── CANVAS CHARTS ─────────────────────────────────────────────────────────────
+function drawLineChart(id, labels, datasets, refLine) {
+  const canvas = document.getElementById(id); if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.parentElement.clientWidth||460, H = canvas.parentElement.clientHeight||200;
+  canvas.width = W; canvas.height = H;
+  const P = {top:16,right:24,bottom:34,left:46};
+  const cw = W-P.left-P.right, ch = H-P.top-P.bottom;
+  ctx.clearRect(0,0,W,H);
+  let allV = datasets.flatMap(d=>d.data.filter(v=>v!=null));
+  if (refLine!=null) allV.push(refLine);
+  if (!allV.length) return;
+  let mn=Math.min(...allV), mx=Math.max(...allV);
+  const pv=(mx-mn)*0.15||1; mn-=pv; mx+=pv;
+  const xOf = i => P.left+(labels.length<2?cw/2:i/(labels.length-1)*cw);
+  const yOf = v => P.top+ch-(v-mn)/(mx-mn)*ch;
+  ctx.strokeStyle="#f0f0f0"; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=P.top+i*(ch/4);
+    ctx.beginPath(); ctx.moveTo(P.left,y); ctx.lineTo(P.left+cw,y); ctx.stroke();
+    ctx.fillStyle="#94a3b8"; ctx.font="10px Segoe UI"; ctx.textAlign="right";
+    ctx.fillText((mx-i*(mx-mn)/4).toFixed(1),P.left-4,y+3);
+  }
+  if (refLine!=null) {
+    const ry=yOf(refLine);
+    ctx.strokeStyle="#22c55e"; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
+    ctx.beginPath(); ctx.moveTo(P.left,ry); ctx.lineTo(P.left+cw,ry); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle="#22c55e"; ctx.textAlign="left"; ctx.font="10px Segoe UI";
+    ctx.fillText("Goal "+refLine,P.left+cw+3,ry+3);
+  }
+  datasets.forEach(ds=>{
+    if(!ds.data.length) return;
+    ctx.strokeStyle=ds.color; ctx.lineWidth=2.5; ctx.setLineDash([]);
+    ctx.beginPath(); let first=true;
+    ds.data.forEach((v,i)=>{ if(v==null)return; first?ctx.moveTo(xOf(i),yOf(v)):ctx.lineTo(xOf(i),yOf(v)); first=false; });
+    ctx.stroke();
+    ds.data.forEach((v,i)=>{ if(v==null)return; ctx.fillStyle=ds.color; ctx.beginPath(); ctx.arc(xOf(i),yOf(v),4,0,Math.PI*2); ctx.fill(); });
+  });
+  ctx.fillStyle="#94a3b8"; ctx.font="10px Segoe UI"; ctx.textAlign="center";
+  const step=labels.length>8?Math.ceil(labels.length/8):1;
+  labels.forEach((l,i)=>{ if(i%step!==0)return; ctx.fillText(l,xOf(i),H-6); });
+}
+
+function drawBarChart(id, labels, data) {
+  const canvas = document.getElementById(id); if(!canvas||!labels.length) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.parentElement.clientWidth||460, H = canvas.parentElement.clientHeight||160;
+  canvas.width=W; canvas.height=H;
+  const P={top:14,right:32,bottom:28,left:34};
+  const cw=W-P.left-P.right, ch=H-P.top-P.bottom;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle="#f0f0f0"; ctx.lineWidth=1;
+  [0,1,2,3].forEach(v=>{
+    const y=P.top+ch-v/3*ch;
+    ctx.beginPath(); ctx.moveTo(P.left,y); ctx.lineTo(P.left+cw,y); ctx.stroke();
+    ctx.fillStyle="#94a3b8"; ctx.font="10px Segoe UI"; ctx.textAlign="right";
+    ctx.fillText(v,P.left-4,y+3);
+  });
+  ctx.strokeStyle="#22c55e"; ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(P.left,P.top); ctx.lineTo(P.left+cw,P.top); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle="#22c55e"; ctx.textAlign="left"; ctx.font="10px Segoe UI";
+  ctx.fillText("Target",P.left+cw+3,P.top+3);
+  const gap=cw/labels.length, bw=Math.min(36,gap*0.6);
+  labels.forEach((l,i)=>{
+    const v=Math.min(data[i],3), x=P.left+i*gap+gap/2-bw/2, bh=v/3*ch;
+    ctx.fillStyle=data[i]>=3?"#22c55e":"#3b82f6";
+    ctx.beginPath(); ctx.roundRect(x,P.top+ch-bh,bw,bh,[3,3,0,0]); ctx.fill();
+    ctx.fillStyle="#94a3b8"; ctx.font="10px Segoe UI"; ctx.textAlign="center";
+    ctx.fillText(l,P.left+i*gap+gap/2,H-4);
+  });
+}
+
+// ── WEIGHT ────────────────────────────────────────────────────────────────────
+function addWeight() {
+  const date=document.getElementById("wDate").value;
+  const val=parseFloat(document.getElementById("wValue").value);
+  if(!date||isNaN(val)||val<40||val>200) return;
+  DB.weights=[...DB.weights.filter(w=>w.date!==date),{date,weight:val}].sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById("wValue").value="";
+  saveData(); renderAll();
+}
+
+function renderWeight() {
+  const ws=DB.weights;
+  const latest=ws.length?ws[ws.length-1].weight:START_WEIGHT;
+  const first=ws.length?ws[0].weight:START_WEIGHT;
+  const change=latest-first;
+  document.getElementById("wLatest").textContent=latest.toFixed(1);
+  document.getElementById("wBMI").textContent="BMI "+bmi(latest);
+  document.getElementById("wChange").textContent=sign(change)+" kg";
+  document.getElementById("wChangeCard").className="stat "+(change<=0?"green":"orange");
+  document.getElementById("wRemain").textContent=Math.max(0,latest-GOAL_WEIGHT).toFixed(1)+" kg to go";
+  document.getElementById("weightList").innerHTML=ws.length?
+    [...ws].reverse().map(w=>`<div class="list-row"><span class="list-label">${fmtDate(w.date)}</span><span class="list-val">${w.weight} kg <span style="color:#94a3b8;font-size:11px">BMI ${bmi(w.weight)}</span></span></div>`).join(""):
+    '<div style="color:#94a3b8;text-align:center;padding:20px">No entries yet</div>';
+  const sl=ws.slice(-16);
+  drawLineChart("weightChart",sl.map(w=>fmtDate(w.date)),[{data:sl.map(w=>w.weight),color:"#3b82f6"}],GOAL_WEIGHT);
+}
+
+// ── WORKOUT ───────────────────────────────────────────────────────────────────
+function addWorkout() {
+  const date=document.getElementById("wkDate").value;
+  const day=document.getElementById("wkDay").value;
+  const notes=document.getElementById("wkNotes").value.trim();
+  const completed=document.getElementById("wkDone").checked;
+  if(!date) return;
+  DB.workouts=[...DB.workouts.filter(w=>w.date!==date),{date,day,notes,completed}].sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById("wkNotes").value="";
+  document.getElementById("wkDone").checked=false;
+  saveData(); renderAll();
+}
+
+function renderExercises() {
+  const day=document.getElementById("wkDay")?.value||"A";
+  const wd=WORKOUTS[day];
+  document.getElementById("exTitle").textContent=wd.label;
+  document.getElementById("exerciseCard").className="card workout-card "+day;
+  document.getElementById("exList").innerHTML=wd.exercises.map(ex=>`<div class="ex-row"><span class="ex-arrow ${day}">→</span>${ex}</div>`).join("");
+}
+
+function renderWorkout() {
+  renderExercises();
+  const ws=DB.workouts;
+  const wStart=weekStart();
+  const thisWeek=ws.filter(w=>w.completed&&new Date(w.date+"T12:00:00")>=wStart).length;
+  const total=ws.filter(w=>w.completed).length;
+  const last=ws.length?ws[ws.length-1]:null;
+  document.getElementById("wkThis").textContent=thisWeek+"/3";
+  document.getElementById("wkThisCard").className="stat "+(thisWeek>=3?"green":"orange");
+  document.getElementById("wkTotal").textContent=total;
+  document.getElementById("wkLast").textContent=last?fmtDate(last.date):"—";
+  document.getElementById("workoutList").innerHTML=ws.length?
+    [...ws].reverse().slice(0,40).map(w=>`<div class="list-row"><span>${w.completed?"✅":"⏳"}</span><span class="list-label">${fmtDate(w.date)}</span><span class="chip chip-blue">Day ${w.day}</span><span style="color:#94a3b8;font-size:11px;font-style:italic">${w.notes||""}</span></div>`).join(""):
+    '<div style="color:#94a3b8;text-align:center;padding:20px">No workouts logged yet — let\'s go! 💪</div>';
+}
+
+// ── MEASUREMENTS ──────────────────────────────────────────────────────────────
+const M_FIELDS = ["mLeanMass","mMuscleMass","mProtein","mMineral","mBodyWater","mFatMass",
+                  "mSubcutFat","mVisceralMass","mVFA","mVFLIn","mBFPIn","mICF","mECF","mBMRIn","mTEEIn"];
+const M_KEYS   = ["leanMass","muscleMass","protein","mineral","bodyWater","fatMass",
+                  "subcutFat","visceralMass","vfa","vfl","bfp","icf","ecf","bmr","tee"];
+
+function addMeasurement() {
+  const date=document.getElementById("mDate").value; if(!date) return;
+  const entry={date};
+  M_FIELDS.forEach((id,i)=>{ entry[M_KEYS[i]]=parseFloat(document.getElementById(id).value)||null; });
+  DB.measurements=[...DB.measurements.filter(m=>m.date!==date),entry].sort((a,b)=>a.date.localeCompare(b.date));
+  M_FIELDS.forEach(id=>document.getElementById(id).value="");
+  saveData(); renderAll();
+}
+
+function renderBody() {
+  const ms=DB.measurements;
+  const latest=ms.length?ms[ms.length-1]:{};
+  const first=ms.length?ms[0]:{};
+  function chgText(key,unit){
+    const c=latest[key],f=first[key];
+    if(c==null)return"No data yet";
+    const chg=(f!=null&&f!==c)?(" ("+sign(c-f)+" from start)"):"";
+    return c+unit+chg;
+  }
+  // Stat cards
+  document.getElementById("mVFL").textContent = latest.vfl!=null ? latest.vfl : "—";
+  document.getElementById("mVFLSub").textContent = latest.vfl!=null ? chgText("vfl","") : "Target: 1–9";
+  document.getElementById("mBFP").textContent = latest.bfp!=null ? latest.bfp+"%" : "—";
+  document.getElementById("mBFPSub").textContent = latest.bfp!=null ? chgText("bfp","%") : "Target: 15–20%";
+  document.getElementById("mBMR").textContent = latest.bmr!=null ? latest.bmr : "—";
+  document.getElementById("mTEE").textContent = latest.tee!=null ? latest.tee : "—";
+  // History table
+  document.getElementById("measTable").innerHTML=ms.length?
+    [...ms].reverse().map(m=>`<tr>
+      <td>${fmtDate(m.date)}</td>
+      <td>${m.bfp!=null?m.bfp+"%":"—"}</td>
+      <td>${m.muscleMass!=null?m.muscleMass:"—"}</td>
+      <td>${m.fatMass!=null?m.fatMass:"—"}</td>
+      <td>${m.vfl!=null?m.vfl:"—"}</td>
+      <td>${m.bmr!=null?m.bmr:"—"}</td>
+      <td>${m.tee!=null?m.tee:"—"}</td>
+    </tr>`).join(""):
+    '<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:20px">No data logged yet</td></tr>';
+  // Chart: Body Fat % and Muscle Mass over time
+  const sl=ms.slice(-10).filter(m=>m.bfp!=null||m.muscleMass!=null);
+  if(sl.length>1){
+    drawLineChart("bodyChart",
+      sl.map(m=>fmtDate(m.date)),
+      [
+        {data:sl.map(m=>m.bfp!=null?m.bfp:null), color:"#ef4444"},
+        {data:sl.map(m=>m.muscleMass!=null?m.muscleMass:null), color:"#3b82f6"}
+      ],
+      null
+    );
+  }
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDashboard() {
+  const ws=DB.weights;
+  const latest=ws.length?ws[ws.length-1].weight:START_WEIGHT;
+  const first=ws.length?ws[0].weight:START_WEIGHT;
+  const lost=Math.max(0,first-latest);
+  const totalTarget=first-GOAL_WEIGHT;
+  const pct=totalTarget>0?Math.min(100,Math.max(0,lost/totalTarget*100)).toFixed(0):0;
+  document.getElementById("heroWeight").innerHTML=latest.toFixed(1)+'<span> kg</span>';
+  document.getElementById("progressPct").textContent=pct+"%";
+  document.getElementById("progressBar").style.width=pct+"%";
+  document.getElementById("progressLost").textContent="Lost: "+lost.toFixed(1)+" kg";
+  document.getElementById("dashBMI").textContent=bmi(latest);
+  const wStart=weekStart();
+  const thisWeek=DB.workouts.filter(w=>w.completed&&new Date(w.date+"T12:00:00")>=wStart).length;
+  document.getElementById("dashGym").textContent=thisWeek+"/3";
+  document.getElementById("dashGymSub").textContent=thisWeek>=3?"Excellent! 🔥":"Keep going!";
+  document.getElementById("dashGymCard").className="stat "+(thisWeek>=3?"green":"orange");
+  document.getElementById("dashTotal").textContent=DB.workouts.filter(w=>w.completed).length;
+  const latestM=DB.measurements.length?DB.measurements[DB.measurements.length-1]:null;
+  document.getElementById("dashWaist").textContent=latestM?.bfp!=null?latestM.bfp+"%":"—";
+  document.getElementById("g1").textContent=latest<=GOAL_WEIGHT?"✅":"⭕";
+  document.getElementById("g3").textContent=thisWeek>=3?"✅":"⭕";
+  const weeks={};
+  DB.workouts.filter(w=>w.completed).forEach(w=>{
+    const d=new Date(w.date+"T12:00:00");
+    const diff=Math.floor((d-new Date(START_DATE+"T12:00:00"))/604800000);
+    const wk="W"+(diff+1);
+    weeks[wk]=(weeks[wk]||0)+1;
+  });
+  const entries=Object.entries(weeks).slice(-8);
+  if(entries.length) drawBarChart("weeklyChart",entries.map(e=>e[0]),entries.map(e=>e[1]));
+}
+
+function renderAll(){ renderDashboard(); renderWeight(); renderWorkout(); renderBody(); }
+
+// ── EXPORT / IMPORT ───────────────────────────────────────────────────────────
+function exportData(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download="adis-fitness-"+todayStr()+".json"; a.click();
+  URL.revokeObjectURL(url);
+}
+document.getElementById("importFile").addEventListener("change",function(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{try{DB=JSON.parse(ev.target.result);saveData();renderAll();alert("Data imported successfully ✅");}catch(err){alert("Invalid file format");}};
+  r.readAsText(f); e.target.value="";
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+document.getElementById("wDate").value=todayStr();
+document.getElementById("wkDate").value=todayStr();
+document.getElementById("mDate").value=todayStr();
+renderAll();
+
+// On startup: try to load from Sheets, else use local
+(async()=>{
+  const url = getScriptUrl();
+  if (url) {
+    const ok = await loadFromSheets();
+    if (ok) renderAll();
+  } else {
+    setSyncBar("offline","Local only — tap ☁️ to connect Google Sheets");
+  }
+})();
+
+window.addEventListener("resize",()=>setTimeout(renderAll,100));
+</script>
+</body>
+</html>
