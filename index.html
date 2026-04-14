@@ -359,6 +359,7 @@ canvas{border-radius:8px}
 // ── CONFIG ────────────────────────────────────────────────────────────────────
 const KEY        = "adis_fitness_v1";
 const KEY_URL    = "adis_script_url";
+const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8nnRr72mzejKQkmGstp5rJh4savbR-QjfYDZukIgNh0Lc44H5XCl_aZ3D6k1BVXiU/exec";
 const START_WEIGHT = 76.5;
 const GOAL_WEIGHT  = 73;
 const HEIGHT       = 174;
@@ -369,7 +370,7 @@ let syncTimer = null;
 let isSyncing = false;
 
 function getScriptUrl() {
-  try { return localStorage.getItem(KEY_URL) || ""; } catch(e) { return ""; }
+  try { return localStorage.getItem(KEY_URL) || DEFAULT_SCRIPT_URL; } catch(e) { return DEFAULT_SCRIPT_URL; }
 }
 
 function setSyncBar(state, msg) {
